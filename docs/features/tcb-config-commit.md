@@ -67,9 +67,10 @@ The `snphost` CLI (from the [VirTEE](https://github.com/virtee/snphost) project)
 snphost show tcb
 
 # --- Use Case 1: SNP_CONFIG ---
-# Lower ReportedTcb (arguments: BL TEE SNP UCODE MASK_CHIP [FMC])
+# Lower ReportedTcb (snphost >= v0.10.0; omitted fields keep their current Reported value,
+# --fmc is only valid on Turin and later)
 # Example: decrement Boot Loader SPL by 1 from current value of 4
-snphost config set 3 2 27 25 0
+snphost config set --bootloader 3 --tee 2 --snp-fw 27 --microcode 25 --mask-chip 0
 
 # Reset ReportedTcb back to CurrentTcb
 snphost config reset
