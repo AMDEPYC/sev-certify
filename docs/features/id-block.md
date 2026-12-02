@@ -45,9 +45,10 @@ sev-certify/verify use `snpguest` (from the [VirTEE](https://github.com/virtee/s
 snpguest generate measurement --vcpu-type EPYC-v4 --ovmf OVMF.amdsev.fd \
     --kernel guest.efi --output-format hex --measurement-file guest_measurement.txt
 
-# ID block + ID auth info, each written as base64
+# ID block + ID auth info, each written as base64. The family and image IDs are
+# given as 32 hex characters (16 bytes); these are "sev-certify-fam0" / "sev-certify-img0".
 snpguest generate id-block id-key.pem author-key.pem "$(cat guest_measurement.txt)" \
-    --family-id sev-certify-fam0 --image-id sev-certify-img0 \
+    --family-id 7365762d636572746966792d66616d30 --image-id 7365762d636572746966792d696d6730 \
     --svn 48 --policy 0xb0000 \
     --id-file id-block.b64 --auth-file id-auth.b64
 ```
@@ -148,7 +149,7 @@ It is a **mixed-scope** test (`scope = "mixed"`, no `host_changes`). `-v 3.0.0-1
 ## Known Quirks
 
 - **`ERR!` on a `Stop VM` after a rejected launch.** After a launch that was *expected* to fail there is no guest to stop, so a following `vm_stop` step can print `ERR!` with `vm_stop: no running guest`. These steps are `info` severity, so the test still passes, but the summary line counts them and can read like `1/14 failed [PASS]`. This is a limitation of the harness, tracked in [#315](https://github.com/AMDEPYC/sev-certify/issues/315).
-- **`snpguest` family/image ID format has changed between builds.** Releases up to and including v0.10.0 take `--family-id` and `--image-id` as 16 ASCII characters, which is what the harness passes. Later development builds may expect 32 hex characters instead and reject the harness's value. `snpguest --version` does not tell them apart; check `snpguest generate id-block --help`.
+- **`snpguest` v0.11.0 or later is required.** Since v0.11.0 ([virtee/snpguest#145](https://github.com/virtee/snpguest/pull/145)) `--family-id` and `--image-id` take 32 hex characters (16 bytes). The harness passes the hex of the NUL-padded ASCII `ID_BLOCK_*` value, so the bytes in the report are the same as before. Releases up to and including v0.10.0 took 16 ASCII characters and reject the hex form with `Invalid Family Id length!`; some development builds between the two report the same version, so check `snpguest generate id-block --help` if in doubt.
 
 ---
 
