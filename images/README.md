@@ -33,7 +33,7 @@ make versions
 ```
 
 ```
-SNPGUEST_TAG=v0.10.0
+SNPGUEST_TAG=v0.11.0
 BEACON_TAG=v1.1.0
 SNPHOST_TAG=v0.9.0
 ```

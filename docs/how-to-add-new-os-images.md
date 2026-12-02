@@ -208,7 +208,7 @@ cd images
 make SNPGUEST_TAG=v0.10.0 GENERATE_MANIFEST=yes guest-<distro>-<release>
 
 # Host image: snphost and beacon, plus snpguest in the embedded guest image
-make SNPHOST_TAG=v0.7.0 BEACON_TAG=v1.1.0 SNPGUEST_TAG=v0.10.0 GENERATE_MANIFEST=yes host-<distro>-<release>
+make SNPHOST_TAG=v0.7.0 BEACON_TAG=v1.1.0 SNPGUEST_TAG=v0.11.0 GENERATE_MANIFEST=yes host-<distro>-<release>
 ```
 
 To check the overridden versions without building, pass the same values to `make versions`, for example `make SNPHOST_TAG=v0.7.0 versions`.

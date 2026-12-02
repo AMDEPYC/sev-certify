@@ -18,7 +18,7 @@ The following are the steps on how to set up your guest boot to succesfully run 
 
     a) Example download
     ```sh
-    $  wget https://github.com/virtee/snpguest/releases/download/v0.9.1/snpguest -O snpguest && chmod +x snpguest
+    $  wget https://github.com/virtee/snpguest/releases/download/v0.11.0/snpguest -O snpguest && chmod +x snpguest
 	```
 
 2. Calculate the expected SNP guest measurement for your guest image:
