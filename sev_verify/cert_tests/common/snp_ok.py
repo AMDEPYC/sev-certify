@@ -7,6 +7,7 @@ distro paths (see :attr:`sev_verify.models.StepContext.cli_ovmf_path`).
 from pathlib import Path
 
 from sev_verify.models import BaseStep, Step, StepContext, StepHandlerResult
+from sev_verify.tools import tool_cmd
 from sev_verify.vm_profile import DEFAULT_OVMF_CANDIDATES
 
 
@@ -48,12 +49,12 @@ def steps() -> list[BaseStep]:
         Step.for_host(
             name="snphost ok",
             type="required",
-            command="snphost ok",
+            command=f"{tool_cmd('snphost')} ok",
         ),
         Step.for_host(
             name="snphost show guests",
             type="info",
-            command="snphost show guests",
+            command=f"{tool_cmd('snphost')} show guests",
         ),
         Step.for_callable(
             name="verify OVMF",

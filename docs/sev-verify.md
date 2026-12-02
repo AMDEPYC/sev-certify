@@ -118,7 +118,7 @@ Example:
 Step.for_host(
     name="Fetch VCEK from KDS",
     type="setup",
-    command='snpguest fetch vcek pem "$SEV_VERIFY_ARTIFACT_DIR" "$SEV_VERIFY_ARTIFACT_DIR/report.bin"',
+    command=f'{tool_cmd("snpguest")} fetch vcek pem "$SEV_VERIFY_ARTIFACT_DIR" "$SEV_VERIFY_ARTIFACT_DIR/report.bin"',
     timeout=60,
 ).add_hint("429", "Rate limited by KDS, re-run in a minute"),
 ```
@@ -131,7 +131,7 @@ A host step runs on the host system. It executes the shell command in the `comma
 
 Kind-specific parameters:
 
-- **command** — Shell command to run on the host.
+- **command** — Shell command to run on the host. When it calls `snphost` or `snpguest`, build the command with `tool_cmd` from `sev_verify.tools` (e.g. `f'{tool_cmd("snpguest")} verify certs ...'`) so the `--snphost-path` / `--snpguest-path` overrides apply. In callable handlers, use `tool_path("snpguest")` as the first element of the `subprocess` argument list.
 
 The harness sets `$GUEST_PATH` to the CLI guest image and `$SEV_VERIFY_ARTIFACT_DIR` to this test's artifact directory. If `command` is a path to an executable file, that file is invoked with the guest path as `$1` instead of being run through the shell.
 

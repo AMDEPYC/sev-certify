@@ -12,6 +12,7 @@ import subprocess
 import sys
 
 from sev_verify.models import BaseStep, Step, StepContext, StepHandlerResult
+from sev_verify.tools import tool_cmd, tool_path
 from sev_verify.vm_profile import VMProfile
 
 _THIS_MODULE = __name__
@@ -76,7 +77,7 @@ def _parse_tcb_sections(output: str) -> dict[str, dict[str, str]]:
 def _run_snphost_tcb() -> subprocess.CompletedProcess:
     """Run snphost show tcb and return the completed process."""
     return subprocess.run(
-        ["snphost", "show", "tcb"],
+        [tool_path("snphost"), "show", "tcb"],
         capture_output=True, text=True, timeout=10,
     )
 
@@ -116,7 +117,7 @@ def _parse_report_tcb_sections(
         (sections, command) where sections maps section name to field dict.
     """
     proc = subprocess.run(
-        ["snpguest", "display", "report", report_path],
+        [tool_path("snpguest"), "display", "report", report_path],
         capture_output=True, text=True, timeout=10,
     )
     cmd = shlex.join(proc.args)
@@ -273,7 +274,7 @@ def verify_lowered_report_signature(ctx: StepContext) -> StepHandlerResult:
     certs_dir.mkdir(parents=True, exist_ok=True)
 
     fetch = subprocess.run(
-        ["snpguest", "fetch", "vcek", "pem", str(certs_dir), str(report_path)],
+        [tool_path("snpguest"), "fetch", "vcek", "pem", str(certs_dir), str(report_path)],
         capture_output=True, text=True, timeout=120,
     )
     if fetch.returncode != 0:
@@ -287,7 +288,7 @@ def verify_lowered_report_signature(ctx: StepContext) -> StepHandlerResult:
 
     verify = subprocess.run(
         [
-            "snpguest", "verify", "attestation", "--signature",
+            tool_path("snpguest"), "verify", "attestation", "--signature",
             str(certs_dir), str(report_path),
         ],
         capture_output=True, text=True, timeout=120,
@@ -370,7 +371,7 @@ def commit_current_tcb(_ctx: StepContext) -> StepHandlerResult:
     ``--allow-host-changes``.
     """
     proc = subprocess.run(
-        ["snphost", "commit"],
+        [tool_path("snphost"), "commit"],
         capture_output=True, text=True, timeout=30,
     )
     if proc.returncode != 0:
@@ -408,7 +409,7 @@ def _config_set(bl: int, tee: int, snp: int, ucode: int,
     args = f"{bl} {tee} {snp} {ucode} {mask}"
     if fmc is not None:
         args += f" {fmc}"
-    return f"snphost config set {args}"
+    return f"{tool_cmd('snphost')} config set {args}"
 
 
 def steps() -> list[BaseStep]:
@@ -443,7 +444,7 @@ def steps() -> list[BaseStep]:
         Step.for_host(
             name="show-tcb",
             type="setup",
-            command="snphost show tcb",
+            command=f"{tool_cmd('snphost')} show tcb",
         ),
         # 2. Lower one TCB field
         Step.for_host(
@@ -503,7 +504,7 @@ def steps() -> list[BaseStep]:
         Step.for_host(
             name="config-reset",
             type="required",
-            command="snphost config reset",
+            command=f"{tool_cmd('snphost')} config reset",
         ),
         # 10. Host-side check: Reported = Platform
         Step.for_callable(
@@ -553,7 +554,7 @@ def steps() -> list[BaseStep]:
         Step.for_host(
             name="teardown-config-reset",
             type="info",
-            command="snphost config reset",
+            command=f"{tool_cmd('snphost')} config reset",
         ),
         # 16. Commit precondition (setup) — require Committed == Current so the
         #     commit cannot advance the floor. A failure halts before the commit

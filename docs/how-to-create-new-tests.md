@@ -127,6 +127,8 @@ Pin QEMU and OVMF when the host defaults are not the firmware under test:
 python3 -m sev_verify /path/to/guest.efi --qemu-binary /opt/qemu/bin/qemu-system-x86_64 --ovmf /usr/share/ovmf/OVMF.amdsev.fd -v 3.0.0-1
 ```
 
+To try a different `snphost` / `snpguest` build on the host, pass `--snphost-path` / `--snpguest-path` (commands you write for host steps and handlers must go through `sev_verify.tools`; see the [`sev_verify` README](../sev_verify/README.md#overriding-snphost--snpguest)). Guest steps always use the guest image's `snpguest`.
+
 `--qemu` is a short form of `--qemu-binary`. If the manifest sets `host_changes = true`, also pass `--allow-host-changes`. Results go under `results/`. Per-test files go under `./artifacts`. The full flag list is in the [`sev_verify` README](../sev_verify/README.md).
 
 ## Templates

@@ -23,6 +23,9 @@ python3 -m sev_verify /path/to/guest.efi --qemu-binary /opt/qemu/bin/qemu-system
 # Short form for QEMU:
 python3 -m sev_verify /path/to/guest.efi --qemu /opt/qemu/bin/qemu-system-x86_64
 
+# Try newer snphost/snpguest builds locally, before bumping versions.env
+python3 -m sev_verify /path/to/guest.efi --snphost-path ~/snphost/target/release/snphost --snpguest-path ~/snpguest/target/release/snpguest
+
 # Run all certifications found in cert_tests/
 python3 -m sev_verify /path/to/guest.efi
 
@@ -163,7 +166,16 @@ Invoke as `python3 -m sev_verify <path_to_guest> [flags]`. There are no subcomma
 | `--artifacts-dir DIR` | `./artifacts` | Base directory for per-test artifact folders (see [Artifacts directory](#artifacts-directory)). |
 | `--qemu-binary`, `--qemu PATH` | test `VMProfile`, then `qemu-system-x86_64` | Override the QEMU executable for every test that launches a VM. Path must exist. |
 | `--ovmf PATH` | test `VMProfile`, then host search paths | Override the OVMF firmware `.fd` for every test that launches a VM. Path must exist. |
+| `--snphost-path PATH` | `snphost` from `PATH` | Run this `snphost` binary for every host-side invocation. Must be an existing executable file, otherwise the harness exits with an error. |
+| `--snpguest-path PATH` | `snpguest` from `PATH` | Run this `snpguest` binary for every host-side invocation. Must be an existing executable file. **Host only:** guest steps (`snpguest report`, `snpguest key`) still run the `snpguest` baked into the guest image — see [Overriding snphost / snpguest](#overriding-snphost--snpguest). |
 | `--allow-host-changes` | off | Allow tests to make host-level changes, such as firmware TCB settings (e.g. `snphost commit` advancing the committed TCB floor). These are boot-session-only and reset on reboot. Tests that may change host state are declared with `host_changes = true` in the manifest and listed at startup (grouped by level) along with whether this flag is active. |
+
+### Overriding snphost / snpguest
+
+By default the harness runs whichever `snphost` / `snpguest` is on `PATH` (host images ship the versions pinned in [`versions.env`](../versions.env)). `--snphost-path` and `--snpguest-path` let you test another build without touching the pinned versions. At startup the harness prints the binary it will use, its `--version` and whether it came from the flag or `PATH`; the same data is recorded in the `environment` section of the JSON/Markdown results.
+
+- All host-side calls use the resolved path: host steps, callable handlers, and shared helpers such as `cvm_props` (measurement and ID block generation). Test authors should obtain the binary through `sev_verify.tools` (`tool_cmd("snphost")` inside host step command strings, `tool_path("snpguest")` inside `subprocess` argument lists) rather than hard-coding the bare name.
+- **Guest limitation:** the guest-side `snpguest` (e.g. `snpguest report`, `snpguest key` run over vsock) comes from the guest image. The vsock agent can only run commands and cannot receive files, so `--snpguest-path` is not copied into the guest. To test a new `snpguest` there, build a guest image with it (`SNPGUEST_TAG=<tag> make ...`, see `images/`). The harness prints a note when `--snpguest-path` is used.
 
 `--output-dir` stores the final certification reports (JSON/Markdown summaries) generated after all tests complete, while `--artifacts-dir` stores per-test working files created during execution such as pulled binaries, logs, and intermediate data.
 
