@@ -36,6 +36,7 @@ from cryptography.hazmat.primitives.serialization import (
 )
 
 from .models import StepContext, StepHandlerResult
+from .tools import tool_path
 from .vm_profile import VMProfileError
 
 _MEASUREMENT_FILE = "guest_measurement.txt"
@@ -202,7 +203,7 @@ def calculate_measurement(ctx: StepContext) -> StepHandlerResult:
     measurement_file = ctx.artifact_dir / _MEASUREMENT_FILE
     result = subprocess.run(
         [
-            "snpguest", "generate", "measurement",
+            tool_path("snpguest"), "generate", "measurement",
             "--vcpu-type", "EPYC-v4",
             "--ovmf", str(ovmf_path),
             "--kernel", str(ctx.guest_path),
@@ -289,7 +290,7 @@ def generate_id_block(ctx: StepContext) -> StepHandlerResult:
 
         result = subprocess.run(
             [
-                "snpguest", "generate", "id-block",
+                tool_path("snpguest"), "generate", "id-block",
                 str(id_key_path),
                 str(auth_key_path),
                 f"0x{measurement}",

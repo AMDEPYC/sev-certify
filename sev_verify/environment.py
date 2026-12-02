@@ -8,6 +8,7 @@ import shutil
 import subprocess
 
 from .os_info import get_host_os_info
+from .tools import SNPGUEST, SNPHOST, tool_location, tool_version
 
 
 def _get_qemu_version(binary: str) -> str | None:
@@ -94,4 +95,8 @@ def detect_environment(
         "host_os_name": host_os.get("host_os_name"),
         "host_os_release": host_os.get("host_os_release"),
         "host_os_pretty_name": host_os.get("host_os_pretty_name"),
+        "snphost_path": tool_location(SNPHOST),
+        "snphost_version": tool_version(SNPHOST),
+        "snpguest_path": tool_location(SNPGUEST),
+        "snpguest_version": tool_version(SNPGUEST),
     }
