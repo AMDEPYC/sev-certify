@@ -62,10 +62,10 @@ outright.
 
    This module is a **short-term stand-in**. The right long-term source is
    ``snpguest``, which already parses reports correctly and generation-aware via
-   the ``sev`` crate but currently exposes them only as human-readable text
-   (``println!("{}", att_report)``). Once snpguest gains machine-readable
-   output, this module should be replaced by consuming that output rather than
-   extended to cover further processor generations.
+   the ``sev`` crate. Since v0.11.0 it also offers machine-readable output
+   (``snpguest display report --output json``), so this module should be
+   replaced by consuming that output rather than extended to cover further
+   processor generations.
 """
 
 from __future__ import annotations
