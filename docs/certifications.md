@@ -51,6 +51,8 @@ AMD EPYC 9005 (Turin)
 
 # Certification Level Definitions
 
+How levels are numbered and when a new one is needed is described in [Versioning](versioning.md#certification-versions).
+
 | Level | Features Certified |
 |---|---|
 | 3.0.0-0 | SEV-SNP Attestation |
