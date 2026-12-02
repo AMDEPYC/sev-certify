@@ -28,6 +28,7 @@ from sev_verify.cvm_props import (
     read_measurement,
 )
 from sev_verify.models import BaseStep, Step, StepContext, StepHandlerResult
+from sev_verify.tools import tool_cmd, tool_path
 from sev_verify.vm_profile import VMProfile, VMProfileError
 import shlex
 
@@ -54,7 +55,7 @@ def verify_report_fields(ctx: StepContext) -> StepHandlerResult:
     request_data = "0x" + str(request_file.read_bytes().hex())
     result = subprocess.run(
         [
-            "snpguest", "verify", "attestation",
+            tool_path("snpguest"), "verify", "attestation",
             str(ctx.artifact_dir), str(report_file),
             "--measurement", str(expected_measurement),
             "--report-data", str(request_data),
@@ -130,25 +131,25 @@ def steps() -> list[BaseStep]:
         Step.for_host(
             name="Fetch certificate chain from kds",
             type="setup",
-            command='snpguest fetch ca pem "$SEV_VERIFY_ARTIFACT_DIR" -r "$SEV_VERIFY_ARTIFACT_DIR/report.bin"',
+            command=f'{tool_cmd("snpguest")} fetch ca pem "$SEV_VERIFY_ARTIFACT_DIR" -r "$SEV_VERIFY_ARTIFACT_DIR/report.bin"',
             timeout=60,
         ),
         Step.for_host(
             name="Fetch VCEK from kds",
             type="setup",
-            command='snpguest fetch vcek pem "$SEV_VERIFY_ARTIFACT_DIR" "$SEV_VERIFY_ARTIFACT_DIR/report.bin"',
+            command=f'{tool_cmd("snpguest")} fetch vcek pem "$SEV_VERIFY_ARTIFACT_DIR" "$SEV_VERIFY_ARTIFACT_DIR/report.bin"',
             timeout=60,
         ).add_hint("429", "Rate limited by KDS, re-run in a minute"),
         Step.for_host(
             name="Verify certificate chain",
             type="required",
-            command='snpguest verify certs "$SEV_VERIFY_ARTIFACT_DIR"',
+            command=f'{tool_cmd("snpguest")} verify certs "$SEV_VERIFY_ARTIFACT_DIR"',
             timeout=60,
         ),
         Step.for_host(
             name="Verify report signature and TCB values",
             type="required",
-            command='snpguest verify attestation "$SEV_VERIFY_ARTIFACT_DIR" "$SEV_VERIFY_ARTIFACT_DIR/report.bin"',
+            command=f'{tool_cmd("snpguest")} verify attestation "$SEV_VERIFY_ARTIFACT_DIR" "$SEV_VERIFY_ARTIFACT_DIR/report.bin"',
             timeout=60,
         ),
         Step.for_callable(
