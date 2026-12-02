@@ -48,6 +48,10 @@ Host and Guest images are constructed in GitHub Workflows via [`mkosi`](https://
 
 Leave an entry empty to fall back to the latest upstream release at build time. The `resolve-tags` job of the `build-and-release` workflow shows the resolved versions in a "Resolved component versions" table on the workflow run's Summary page in the GitHub Actions UI.
 
+## Versioning
+
+Certification levels (what a certificate proves, e.g. `3.0.0-1`) and project releases (the images, harness, and pinned dependencies that run the tests, e.g. `v1.0.0`) are versioned separately. See [Versioning](./docs/versioning.md) for what bumps each one and how releases are tagged.
+
 [cert-3.0]: ./docs/certifications.md#amd-epyc-7003-milan
 [cert-3.1]: ./docs/certifications.md#amd-epyc-9004-genoa
 [cert-4.0]: ./docs/certifications.md#amd-epyc-7004-bergamo
