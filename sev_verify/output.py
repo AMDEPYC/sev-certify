@@ -176,6 +176,11 @@ def write_markdown(
             env_lines.append(f"- **OVMF:** {environment['ovmf_version']}")
         elif environment.get("ovmf_path"):
             env_lines.append(f"- **OVMF:** {environment['ovmf_path']}")
+        for tool in ("snphost", "snpguest"):
+            if environment.get(f"{tool}_version"):
+                env_lines.append(f"- **{tool}:** {environment[f'{tool}_version']}")
+            elif environment.get(f"{tool}_path"):
+                env_lines.append(f"- **{tool}:** {environment[f'{tool}_path']}")
         if env_lines:
             w("## Environment")
             w("")

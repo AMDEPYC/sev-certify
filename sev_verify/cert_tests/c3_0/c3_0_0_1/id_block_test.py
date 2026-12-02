@@ -35,6 +35,7 @@ from sev_verify.cvm_props import (
     read_measurement,
 )
 from sev_verify.models import BaseStep, Step, StepContext, StepHandlerResult
+from sev_verify.tools import tool_path
 from sev_verify.vm_profile import VMProfile
 
 vm_profile = VMProfile(
@@ -150,11 +151,11 @@ def _regenerate_id_block(
 
         result = subprocess.run(
             [
-                "snpguest", "generate", "id-block",
+                tool_path("snpguest"), "generate", "id-block",
                 str(id_key_path), str(auth_key_path),
                 measurement,
-                "--family-id", meta.family_id,
-                "--image-id", meta.image_id,
+                "--family-id", meta.family_id_bytes.hex(),
+                "--image-id", meta.image_id_bytes.hex(),
                 "--svn", str(meta.guest_svn),
                 "--policy", hex(policy),
                 "--id-file", str(id_block_file),

@@ -34,6 +34,7 @@ from .runner import (
     test_artifact_dir,
 )
 from .step_log import StepLogger
+from .tools import SNPGUEST, SNPHOST, configure_tools, is_overridden
 from .vm_profile import (
     DEFAULT_QEMU_BINARY,
     find_ovmf_path,
@@ -118,6 +119,24 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         default=None,
         metavar="PATH",
         help="Override OVMF firmware .fd (overrides test VMProfile and host search paths)",
+    )
+    parser.add_argument(
+        "--snphost-path",
+        dest="snphost_path",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="Use this snphost binary for all host-side invocations instead of the one on PATH "
+        "(must exist and be executable)",
+    )
+    parser.add_argument(
+        "--snpguest-path",
+        dest="snpguest_path",
+        type=Path,
+        default=None,
+        metavar="PATH",
+        help="Use this snpguest binary for all host-side invocations instead of the one on PATH "
+        "(must exist and be executable). Guest-side steps still use the snpguest in the guest image",
     )
     parser.add_argument(
         "--allow-host-changes",
@@ -336,6 +355,17 @@ def _print_host_changes_notice(
         for name in by_level[level]:
             _flush(f"     • {level}  {name}")
     _flush("")
+
+
+def _format_tool_line(tool: str, environment: dict[str, str | None]) -> str:
+    """One header line naming the binary used for ``tool`` and its version."""
+    label = f"{tool}:".ljust(10)
+    path = environment.get(f"{tool}_path")
+    version = environment.get(f"{tool}_version")
+    if path is None:
+        return f"   {label}not found on PATH"
+    source = "--%s-path" % tool if is_overridden(tool) else "PATH"
+    return f"   {label}{path} ({version or 'version unknown'}; from {source})"
 
 
 def _fmt_duration(ms: int | None) -> str:
@@ -745,6 +775,12 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         ovmf_override = str(args.ovmf.resolve())
 
+    try:
+        configure_tools(snphost=args.snphost_path, snpguest=args.snpguest_path)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 1
+
     # Resolve effective binaries for environment detection
     effective_qemu = qemu_override or DEFAULT_QEMU_BINARY
     effective_ovmf = ovmf_override or find_ovmf_path()
@@ -779,6 +815,11 @@ def main(argv: list[str] | None = None) -> int:
         _flush(f"   OVMF:   {environment['ovmf_version']}")
     elif effective_ovmf:
         _flush(f"   OVMF:   {effective_ovmf}")
+    for tool in (SNPHOST, SNPGUEST):
+        _flush(_format_tool_line(tool, environment))
+    if is_overridden(SNPGUEST):
+        _flush("   Note:   --snpguest-path applies to host-side steps only; "
+               "guest steps use the snpguest in the guest image")
     _flush("")
 
     _print_host_changes_notice(manifest_entries, args.allow_host_changes)
