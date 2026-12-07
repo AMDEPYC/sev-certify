@@ -9,6 +9,16 @@ mkdir -p "$staging"
 cp    "$SRCDIR/sev-certify/pyproject.toml" "$staging/"
 cp -r "$SRCDIR/sev-certify/sev_verify"    "$staging/"
 
+# The installed package has no repository around it, so copy versions.env into
+# the staged package (never into the source tree).  sev_verify.environment
+# reads it from there to record PROJECT_VERSION; in a checkout it reads the
+# repository-root file instead.
+cp "$SRCDIR/sev-certify/versions.env" "$staging/sev_verify/versions.env"
+if ! grep -Eq '^PROJECT_VERSION=[^[:space:]]+' "$staging/sev_verify/versions.env"; then
+    echo "PROJECT_VERSION is missing or empty in versions.env" >&2
+    exit 1
+fi
+
 mkosi-chroot pip3 install --break-system-packages /opt/sev-verify-src
 
 rm -rf "$staging"

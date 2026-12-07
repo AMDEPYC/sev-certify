@@ -17,7 +17,7 @@ Step kinds, `VMProfile` fields, and current limits are in the [sev_verify refere
 
 This assumes you already have a test plan: you know how you will exercise the feature and what prerequisites it needs.
 
-First, use the [certificate generation table](sev-verify.md#organization) to determine which generation the test belongs to. Within that generation, add the test at the newest available certificate level. **Do not add tests to older levels.** New levels are added by the maintainers when a level is released.
+First, use the [certificate generation table](sev-verify.md#organization) to determine which generation the test belongs to. Within that generation, add the test at the newest available certificate level. **Do not add tests to older levels.** New levels are added by the maintainers when a level is released. To change what an existing released test checks, add a V2 of it instead of editing it; see [Versioning](versioning.md#test-versions-v2).
 
 ## Create the module
 

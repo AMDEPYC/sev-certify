@@ -56,6 +56,8 @@ for json_file in "${json_files[@]}"; do
   # Parse fields from sev-verify JSON output
   cert_version=$(jq -r '.certification_version' "$json_file")
   certified_level=$(jq -r '.certified_level // empty' "$json_file")  # null -> empty string
+  # Project release that produced this result (versions.env PROJECT_VERSION).
+  project_version=$(jq -r '.environment.project_version // empty' "$json_file")
 
   # Corresponding markdown report
   md_file="${RESULTS_DIR}/cert-${cert_version}.md"
@@ -64,11 +66,17 @@ for json_file in "${json_files[@]}"; do
     continue
   fi
 
-  # Build title
-  if [ -n "$OS_VERSION" ]; then
-    SEV_TITLE="${OS_NAME} ${OS_VERSION} SEV version ${cert_version}"
+  # Build title. The project release is part of the title so certificates
+  # produced by different releases of the same certification level stay distinct.
+  if [ -n "$project_version" ]; then
+    RELEASE_SUFFIX=" (sev-certify ${project_version})"
   else
-    SEV_TITLE="${OS_NAME} SEV version ${cert_version}"
+    RELEASE_SUFFIX=""
+  fi
+  if [ -n "$OS_VERSION" ]; then
+    SEV_TITLE="${OS_NAME} ${OS_VERSION} SEV version ${cert_version}${RELEASE_SUFFIX}"
+  else
+    SEV_TITLE="${OS_NAME} SEV version ${cert_version}${RELEASE_SUFFIX}"
   fi
 
   # Set up parameters

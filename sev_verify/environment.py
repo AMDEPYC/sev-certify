@@ -6,9 +6,22 @@ import os
 import platform
 import shutil
 import subprocess
+from pathlib import Path
 
 from .os_info import get_host_os_info
 from .tools import SNPGUEST, SNPHOST, tool_location, tool_version
+
+_PACKAGE_DIR = Path(__file__).resolve().parent
+
+# Where to look for versions.env, in order:
+#   1. inside the package: the host image build copies it here (see
+#      modules/test/host/sev-verify/mkosi.postinst), because an installed
+#      package has no repository around it.  Never present in a checkout.
+#   2. the repository root, one level above the package: a checkout.
+_VERSIONS_ENV_CANDIDATES = (
+    _PACKAGE_DIR / "versions.env",
+    _PACKAGE_DIR.parent / "versions.env",
+)
 
 
 def _get_qemu_version(binary: str) -> str | None:
@@ -76,6 +89,33 @@ def _get_ovmf_version(path: str) -> str | None:
     return None
 
 
+def project_version(
+    candidates: tuple[Path, ...] = _VERSIONS_ENV_CANDIDATES,
+) -> str | None:
+    """Return ``PROJECT_VERSION`` from ``versions.env``, or None if unset.
+
+    ``PROJECT_VERSION`` is this repository's own release version (see
+    docs/versioning.md). It is recorded with every result so a certificate
+    shows which release produced it. The first file in ``candidates`` that
+    defines a non-empty value wins (package copy, then repository root).
+
+    Best effort, like the rest of the environment detection: missing files
+    or a missing line yield None rather than failing the run.
+    """
+    for versions_env in candidates:
+        try:
+            lines = versions_env.read_text().splitlines()
+        except OSError:
+            continue
+        for line in lines:
+            line = line.strip()
+            if line.startswith("PROJECT_VERSION="):
+                value = line.split("=", 1)[1].strip()
+                if value:
+                    return value
+    return None
+
+
 def detect_environment(
     *,
     qemu_binary: str = "qemu-system-x86_64",
@@ -87,6 +127,7 @@ def detect_environment(
     """
     host_os = get_host_os_info()
     return {
+        "project_version": project_version(),
         "qemu_version": _get_qemu_version(qemu_binary),
         "qemu_binary": qemu_binary,
         "kernel_version": _get_kernel_version(),
