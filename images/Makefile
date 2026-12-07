@@ -66,15 +66,16 @@ endef
 # Tags validated in versions.env (components passed to mkosi)
 TAGS_TO_VALIDATE := SNPHOST_TAG SNPGUEST_TAG BEACON_TAG
 
-# Tags allowed in versions.env but not validated (not used by mkosi)
-EXCLUDE_TAGS := DISPATCH_TAG
+# Tags allowed in versions.env but not validated (not used by mkosi).
+# PROJECT_VERSION is this repository's own release version, not an upstream tag.
+EXCLUDE_TAGS := DISPATCH_TAG PROJECT_VERSION
 
 # $(call check_versions_env,file)
 #   Recipe that fails, listing the offending lines, if file contains anything
 #   other than blank lines, comments, or NAME=TAG for a known NAME.
 #   Validates TAGS_TO_VALIDATE; allows EXCLUDE_TAGS without validation.
 define check_versions_env
-@pattern='^[[:space:]]*(#|$$)|^(SNPHOST_TAG|SNPGUEST_TAG|BEACON_TAG|DISPATCH_TAG)=[^[:space:]]*$$'; \
+@pattern='^[[:space:]]*(#|$$)|^(SNPHOST_TAG|SNPGUEST_TAG|BEACON_TAG|DISPATCH_TAG|PROJECT_VERSION)=[^[:space:]]*$$'; \
 bad=$$(grep -nvE "$$pattern" $(1) || true); \
 if [ -n "$$bad" ]; then \
 	echo "$(1): unexpected line(s); expected NAME=TAG with NAME one of $(TAGS_TO_VALIDATE)" >&2; \
