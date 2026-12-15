@@ -208,6 +208,8 @@ jobs:
             release: "16.0"
           - distro: fedora
             release: "44"
+          - distro: fedora
+            release: "45"
 
     steps:
       - name: Checkout
