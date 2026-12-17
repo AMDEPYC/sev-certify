@@ -71,7 +71,8 @@ jobs:
 
           # Excluded tags: tracked in versions.env but not resolved/validated in this step
           # (e.g., dispatch is not built into images, so not downloaded/checked here)
-          excluded_tags=(DISPATCH_TAG)
+          # PROJECT_VERSION is this repository's own release version, not an upstream tag
+          excluded_tags=(DISPATCH_TAG PROJECT_VERSION)
 
           # All allowed variables (resolved + excluded)
           all_allowed_vars=("${version_vars[@]}" "${excluded_tags[@]}")

@@ -152,6 +152,8 @@ def write_markdown(
 
     if environment:
         env_lines: list[str] = []
+        if environment.get("project_version"):
+            env_lines.append(f"- **Project version:** {environment['project_version']}")
         if environment.get("host_os_pretty_name"):
             env_lines.append(f"- **Host OS:** {environment['host_os_pretty_name']}")
         elif environment.get("host_os_name"):

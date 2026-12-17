@@ -51,6 +51,17 @@ AMD EPYC 9005 (Turin)
 
 # Certification Level Definitions
 
+How levels are numbered and when a new one is needed is described in [Versioning](versioning.md#certification-versions).
+
+A level is written `A.B.C-D`:
+
+- `A` is the SEV technology generation: `1` = SEV, `2` = SEV-ES, `3` = SNP, `4` = TIO, `5` = RMPOPT.
+- `B` is the chip release within that generation: `3.0` = EPYC 7003, `3.1` = EPYC 9004 and 8004, `4.0` = EPYC 8005 (Sorano, which is Turin generation silicon without TIO, so it sits between generations 3 and 4), `4.1` = EPYC 9005, `5.0` = EPYC 9006.
+- `C` is the current upstreaming version. It is `0` and is handled outside this project.
+- `D` is the certification number for that chip release. It goes up when a new certification version is released, for example `3.0.0-0` to `3.0.0-1`.
+
+Each level is released in a project release, which lists the levels it implements. Only project releases are tagged in git.
+
 | Level | Features Certified |
 |---|---|
 | 3.0.0-0 | SEV-SNP Attestation |
