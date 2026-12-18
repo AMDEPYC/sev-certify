@@ -405,10 +405,15 @@ def _verify_cli(mode: str) -> int:
 
 def _config_set(bl: int, tee: int, snp: int, ucode: int,
                 fmc: int | None, mask: int) -> str:
-    """Build a ``snphost config set`` command string."""
-    args = f"{bl} {tee} {snp} {ucode} {mask}"
+    """Build a ``snphost config set`` command string.
+
+    snphost >= v0.10.0 takes named flags; FMC is omitted when None
+    (pre-Turin), where snphost rejects ``--fmc``.
+    """
+    args = (f"--bootloader {bl} --tee {tee} --snp-fw {snp} "
+            f"--microcode {ucode} --mask-chip {mask}")
     if fmc is not None:
-        args += f" {fmc}"
+        args += f" --fmc {fmc}"
     return f"{tool_cmd('snphost')} config set {args}"
 
 
