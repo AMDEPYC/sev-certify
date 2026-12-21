@@ -1,8 +1,11 @@
 # ConfigFS-TSM (Trusted Security Module via ConfigFS)
 
 **Description:** A Linux kernel interface that generates SEV-SNP attestation reports through the `/sys/kernel/config/tsm` filesystem. It provides a filesystem-based API for attestation that works across different confidential computing technologies.
+
 **When to Use:** When generating attestation reports from inside an SNP guest using the Linux kernel's TSM (Trusted Security Module) framework.
+
 **How to Use:** Mount configfs, create a report directory under `/sys/kernel/config/tsm/report/`, write a nonce to `inblob`, read the report from `outblob`.
+
 **What sev-certify tests:** Report generation via configfs-tsm, generation counter tracking, certificate chain, report signature and `REPORT_DATA` verification, and a Reported TCB check that confirms a live guest's report reflects a host TCB change.
 
 ---
