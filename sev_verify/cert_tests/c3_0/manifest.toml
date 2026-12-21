@@ -43,4 +43,3 @@ description = "Generate and verify attestation reports through configfs-tsm, and
 module = "cert_tests.c3_0.c3_0_0_2.configfs_tsm"
 scope = "mixed"
 level = "3.0.0-2"
-host_changes = true

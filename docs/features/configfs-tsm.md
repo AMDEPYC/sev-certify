@@ -101,7 +101,7 @@ The test is `configfs-tsm` at certification level `3.0.0-2`, defined in:
 - **Test module:** [`sev_verify/cert_tests/c3_0/c3_0_0_2/configfs_tsm.py`](../../sev_verify/cert_tests/c3_0/c3_0_0_2/configfs_tsm.py)
 - **Manifest entry:** [`sev_verify/cert_tests/c3_0/manifest.toml`](../../sev_verify/cert_tests/c3_0/manifest.toml)
 
-It is a **mixed-scope** test that exercises both guest-side report generation and host-side verification. The test requires `--allow-host-changes` because it modifies the host's Reported TCB via `snphost config set`.
+It is a **mixed-scope** test that exercises both guest-side report generation and host-side verification. It lowers the host's Reported TCB via `snphost config set` and resets it with `snphost config reset` before it finishes. Nothing outlives the test, so the manifest does not set `host_changes` and `--allow-host-changes` is not needed. Guests already running on the host see the lowered Reported TCB until the reset.
 
 ### Test Flow
 
