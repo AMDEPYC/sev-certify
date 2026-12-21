@@ -1,10 +1,12 @@
 """configfs-tsm: attest through configfs-tsm, then check the Reported TCB.
 
-Mixed-scope test (needs ``--allow-host-changes``): a guest generates a report
-through ``/sys/kernel/config/tsm/report``, the host verifies its certificate
-chain, signature and REPORT_DATA, then lowers the host Reported TCB, has the
-same guest generate a second report and checks it carries the lowered value.
+Mixed-scope test: a guest generates a report through
+``/sys/kernel/config/tsm/report``, the host verifies its certificate chain,
+signature and REPORT_DATA, then lowers the host Reported TCB, has the same
+guest generate a second report and checks it carries the lowered value.
 Finally the host config is reset and ``snphost ok`` confirms it is back in line.
+The Reported TCB change does not outlive the test, so the manifest does not
+set ``host_changes``.
 
 See docs/features/configfs-tsm.md for the full flow.
 """
