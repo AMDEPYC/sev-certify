@@ -21,4 +21,4 @@ sev-verify = "sev_verify.cli:main"
 include = ["sev_verify*"]
 
 [tool.setuptools.package-data]
-sev_verify = ["**/*.toml"]
+sev_verify = ["**/*.toml", "versions.env"]
