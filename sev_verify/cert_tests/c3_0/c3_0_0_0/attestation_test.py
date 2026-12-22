@@ -27,6 +27,9 @@ from sev_verify.cvm_props import (
     calculate_measurement,
     read_measurement,
 )
+# fetch_ca_step / fetch_vcek_step are imported so the callable-step runner can
+# resolve them by name on this module (getattr(ctx.module, step.handler)).
+from sev_verify.kds import fetch_ca_step, fetch_vcek_step
 from sev_verify.models import BaseStep, Step, StepContext, StepHandlerResult
 from sev_verify.tools import tool_cmd, tool_path
 from sev_verify.vm_profile import VMProfile, VMProfileError
@@ -128,18 +131,18 @@ def steps() -> list[BaseStep]:
             host_dest="request.bin",
             timeout=120,
         ),
-        Step.for_host(
+        Step.for_callable(
             name="Fetch certificate chain from kds",
             type="setup",
-            command=f'{tool_cmd("snpguest")} fetch ca pem "$SEV_VERIFY_ARTIFACT_DIR" -r "$SEV_VERIFY_ARTIFACT_DIR/report.bin"',
-            timeout=60,
+            handler="fetch_ca_step",
+            timeout=240,
         ),
-        Step.for_host(
+        Step.for_callable(
             name="Fetch VCEK from kds",
             type="setup",
-            command=f'{tool_cmd("snpguest")} fetch vcek pem "$SEV_VERIFY_ARTIFACT_DIR" "$SEV_VERIFY_ARTIFACT_DIR/report.bin"',
-            timeout=60,
-        ).add_hint("429", "Rate limited by KDS, re-run in a minute"),
+            handler="fetch_vcek_step",
+            timeout=240,
+        ),
         Step.for_host(
             name="Verify certificate chain",
             type="required",
